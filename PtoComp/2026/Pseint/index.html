@@ -238,6 +238,7 @@ footer{text-align:center;font-weight:800;color:var(--brown);font-size:.9rem}
 .lvb.done{color:#076950;background:none}
 .lvb.on{color:#1e1a17;background:none;border-bottom:3px solid #127a6d}
 .practice{display:grid;grid-template-columns:minmax(0,1fr) minmax(195px,24%);gap:14px;align-items:start}
+.lesson-layout>.card{min-width:0}
 .practice-body{min-width:0;display:grid;gap:14px}
 .practice-side{min-width:0;display:grid;gap:12px;position:sticky;top:12px}
 .practice-side .tools-p{background:#f4f5f6;border:1px solid #cbd2d8;border-radius:10px;padding:10px;gap:7px}
@@ -738,7 +739,16 @@ function stepWhy(){const C=codes(),c=C[B.k],t=toolOf(c),prev=B.placed[B.placed.l
   else if(t==='Para')w='Hay que repetir un número conocido de veces: para eso está Para.';
   return ctx+w}
 function guideMsg(){
-  if(S.view!=='ws')return null;
+  if(S.view==='lesson'){
+    const tabs={
+      basics:'Lee los fundamentos y pasa al ejemplo para ver cómo se aplican.',
+      interface:'Ubica el editor, el panel de comandos y la consola en la captura.',
+      example:T_().symbols?'Sigue las flechas e identifica qué representa cada símbolo.':'Sigue el ejemplo paso a paso y fíjate en cómo se obtiene el resultado.',
+      console:'Pulsa <b>Ejecutar</b> y observa la salida. Si el programa pide un dato, escríbelo en el campo de entrada.',
+      exercises:'Elige un ejercicio. Te acompañaré en cada paso.'
+    };
+    return {type:'tip',html:tabs[S.tab||'basics']};
+  }
   if(R)return{type:R.err?'bad':'tip',html:esc(R.note)};
   const isCode=B.kind==='code',bad=B.fb&&B.fb.type==='bad',head=B.fb?B.fb.html+' ':'',type=B.fb?B.fb.type:'tip';
   if(B.complete)return{type:'ok',html:head+(isCode?'<b>¡Programa completo!</b> Ahora pulsa <b>Ejecutar</b>, arriba, para ver cómo funciona.':'')};
@@ -884,14 +894,15 @@ function drawLesson(){
     <form class="demo-form" id="demoInput" hidden><label for="demoValue" id="demoLabel"></label><input id="demoValue" required><button class="b sm" type="submit">Ingresar</button><span id="demoError" role="status"></span></form>`]);
   if(t===2)tabs.splice(1,0,['interface','Interfaz',interfaceLesson()]);
   const selected=S.tab||'basics';
-  $('#main').innerHTML=`<section class="card">
+  $('#main').innerHTML=`<div class="practice lesson-layout"><section class="card">
     <div class="head"><span class="lab">Tema ${lessonNumber(t)}</span><span class="group-name">${tp.group}</span><span class="sp"></span>${soundButton('sayL')}</div>
     <div class="lesson"><h1>${tp.t}</h1>
     <div class="tabs" role="tablist" aria-label="Contenido de la lección">${tabs.map(([id,label])=>`<button class="tab" id="tab-${id}" role="tab" aria-controls="panel-${id}" aria-selected="${id===selected}" tabindex="${id===selected?0:-1}">${label}</button>`).join('')}</div>
-    ${tabs.map(([id,,html])=>`<div class="tabpanel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0" ${id===selected?'':'hidden'}>${html}</div>`).join('')}</div></section>`;
+    ${tabs.map(([id,,html])=>`<div class="tabpanel" id="panel-${id}" role="tabpanel" aria-labelledby="tab-${id}" tabindex="0" ${id===selected?'':'hidden'}>${html}</div>`).join('')}</div></section><aside class="practice-side">${guideHtml()}</aside></div>`;
   const buttons=[...$('#main').querySelectorAll('.tab')];
   function selectTab(button){
     S.tab=button.id.slice(4);
+    $('.lesson-layout .guide [role="status"]').innerHTML=guideMsg().html;
     buttons.forEach(item=>{
       const active=item===button;
       item.setAttribute('aria-selected',String(active));
