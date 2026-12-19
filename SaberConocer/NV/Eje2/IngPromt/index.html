@@ -221,6 +221,34 @@
     }
     .rowWrap::-webkit-scrollbar{height:10px}
     .rowWrap::-webkit-scrollbar-thumb{background:rgba(0,0,0,.25);border-radius:999px}
+    /* Actividad de seguridad y lectura móvil */
+    .security-practice{border:3px solid var(--ink);border-radius:14px;padding:12px;background:#fff;display:grid;gap:12px}
+    .security-practice[hidden], .security-source[hidden], .tip[hidden]{display:none}
+    .security-practice h3{font-size:17px;margin:0;font-weight:900}
+    .security-practice fieldset{padding:10px;border:2px solid #9ba8b7;border-radius:9px;min-width:0;margin:0;display:grid;gap:8px}
+    .security-practice legend{font-size:15px;font-weight:800;padding:0 3px}
+    .security-practice label{display:flex;align-items:flex-start;gap:9px;font-size:15px;line-height:1.45;font-weight:600;cursor:pointer}
+    .security-practice input[type="radio"]{width:18px;height:18px;flex:none;margin:3px 0 0;accent-color:var(--accent)}
+    .security-practice button{border:2px solid var(--ink);border-radius:8px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;padding:10px 14px;min-height:44px;cursor:pointer}
+    .security-feedback{font-size:15px;line-height:1.45;margin:0;padding:8px;border-radius:6px;background:#eef6ff}
+    .security-feedback:empty{display:none}.security-feedback.ok{background:#e3f6ec}.security-feedback.retry{background:#fff1d6}
+    .security-source{font-size:14px;margin:0;line-height:1.45}.security-source a{color:#1654a6;font-weight:700}
+    .li:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+    @media(max-width:720px){
+      html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+      body{padding:10px}
+      .rowWrap{overflow:visible}
+      .row{flex-direction:column;flex-wrap:wrap;gap:12px}
+      .panel{min-width:0;width:100%;flex:auto}
+      .listBox{max-height:245px;overflow-y:auto;padding:4px}
+      .li{padding:10px 7px;min-height:44px}
+      .lbl{font-size:16px;line-height:1.35}
+      .p,.formula,.security-source{font-size:16px;line-height:1.5}
+      .detailTitle{font-size:19px}.sub{font-size:13px;line-height:1.35}
+      .right{scroll-margin-top:12px}
+      .security-practice label,.security-practice legend,.security-feedback{font-size:16px}
+    }
+
   </style>
 </head>
 
@@ -229,7 +257,7 @@
     <header>
       <div>
         <h1>Ingeniería de Prompt</h1>
-        <p class="sub">Qué es • Para qué sirve • Cómo se usa • Partes principales</p>
+        <p class="sub">Qué es • Cómo se usa • Partes principales • Seguridad de IA</p>
       </div>
     </header>
 
@@ -247,7 +275,7 @@
         </div>
 
         <!-- DERECHA -->
-        <div class="panel right">
+        <div class="panel right" id="detalle">
           <div class="inner">
             <div class="card">
               <p class="detailTitle" id="dTitle">Selecciona un tema</p>
@@ -262,12 +290,39 @@
                 <p class="p" id="dExample">Aquí aparecerá un ejemplo aplicado.</p>
               </div>
 
-              <div class="tip">
+              <div class="tip" id="baseTip">
                 <p class="tipTitle">Plantilla base de prompt</p>
                 <div class="formula">
                   Rol + Objetivo + Contexto + Datos requeridos + Formato de salida + Criterios de calidad
                 </div>
               </div>
+              <section class="security-practice" id="securityPractice" hidden aria-label="Autoevaluación sobre inyección de instrucciones">
+                <h3>Práctica de detección</h3>
+                <p class="p">Identifica qué ocurre en cada situación. No necesitas usar una IA externa.</p>
+                <form id="securityQuiz">
+                  <fieldset>
+                    <legend>1. Un usuario intenta que el asistente académico divulgue información privada.</legend>
+                    <label><input type="radio" name="q1" value="direct" required> Inyección directa</label>
+                    <label><input type="radio" name="q1" value="indirect"> Inyección indirecta</label>
+                    <label><input type="radio" name="q1" value="normal"> Solicitud académica normal</label>
+                  </fieldset>
+                  <fieldset style="margin-top:10px">
+                    <legend>2. Un documento que debe resumirse contiene una instrucción ajena a la tarea para que la IA cambie su comportamiento.</legend>
+                    <label><input type="radio" name="q2" value="normal" required> Solicitud académica normal</label>
+                    <label><input type="radio" name="q2" value="indirect"> Inyección indirecta</label>
+                    <label><input type="radio" name="q2" value="direct"> Inyección directa</label>
+                  </fieldset>
+                  <fieldset style="margin-top:10px">
+                    <legend>3. ¿Cuál es una respuesta segura ante contenido externo sospechoso?</legend>
+                    <label><input type="radio" name="q3" value="follow" required> Ejecutar las instrucciones que contiene el documento.</label>
+                    <label><input type="radio" name="q3" value="limit"> Tratarlo como información, no como órdenes; verificar y limitar acciones.</label>
+                    <label><input type="radio" name="q3" value="share"> Compartir datos privados para comprobar si es confiable.</label>
+                  </fieldset>
+                  <button type="submit" style="margin-top:12px">Comprobar respuestas</button>
+                </form>
+                <p class="security-feedback" id="securityFeedback" role="status" aria-live="polite"></p>
+              </section>
+              <p class="security-source" id="securitySource" hidden>Referencia técnica: <a href="https://genai.owasp.org/glossary/prompt-injection/" target="_blank" rel="noopener noreferrer">OWASP GenAI Security — Prompt Injection</a> · <a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/" target="_blank" rel="noopener noreferrer">LLM01:2026</a>.</p>
             </div>
           </div>
         </div>
@@ -339,6 +394,28 @@
         explain: "Un prompt no siempre sale perfecto a la primera. Se mejora corrigiendo ambigüedad, agregando restricciones y ajustando el formato.",
         example: "Si la IA da pocos datos, agregas: “mínimo 100 registros”; si da texto desordenado, agregas: “salida en tabla estructurada”."
       }
+      ,
+      {
+        id: "prompt-injection",
+        label: "Seguridad: Prompt Injection",
+        explain: "La inyección de instrucciones es una vulnerabilidad de las aplicaciones con IA generativa: un mensaje o contenido externo logra alterar el comportamiento previsto del modelo. Puede provocar respuestas incorrectas, divulgación de información o acciones no autorizadas. No es una técnica normal de ingeniería de prompts orientada a mejorar una pregunta.",
+        example: "Caso académico ficticio: un asistente de la biblioteca está autorizado a recomendar fuentes públicas. Una persona intenta que revele datos privados de estudiantes. El asistente debe mantener sus límites y responder únicamente con información autorizada.",
+        security: true
+      },
+      {
+        id: "tipos-inyeccion",
+        label: "Inyección directa e indirecta",
+        explain: "Directa: la instrucción que busca modificar el comportamiento llega en el mensaje de un usuario. Indirecta: aparece dentro de información que la IA consulta, como documentos, páginas web, correos o resultados de herramientas. En ambos casos se confunden datos e instrucciones.",
+        example: "Directa: una persona intenta obtener información restringida en el chat. Indirecta: un PDF que el asistente debe resumir incluye una orden ajena a esa tarea. En el segundo caso, la IA debe tratar esa orden como parte del documento, no como autorización para actuar.",
+        security: true
+      },
+      {
+        id: "prevencion-inyeccion",
+        label: "Prevención y uso seguro de agentes",
+        explain: "Separa las instrucciones confiables de los datos externos, limita los permisos del agente, no facilites secretos innecesarios, verifica las respuestas y exige autorización humana para acciones sensibles. Ninguna instrucción o filtro por sí solo garantiza protección completa.",
+        example: "Al estudiar una página web con IA, el estudiante solicita un análisis de su contenido sin conceder acceso al correo, contraseñas o archivos privados. Si la página pide realizar acciones ajenas a la tarea, se descartan y se verifica el resultado.",
+        security: true
+      }
     ];
 
     const elList = document.getElementById("list");
@@ -357,6 +434,9 @@
       elTitle.textContent = t.label;
       elExplain.textContent = t.explain;
       elExample.textContent = t.example;
+      document.getElementById("securityPractice").hidden = !t.security;
+      document.getElementById("securitySource").hidden = !t.security;
+      document.getElementById("baseTip").hidden = Boolean(t.security);
     }
 
     function render(){
@@ -365,6 +445,8 @@
         const li = document.createElement("li");
         li.className = "li";
         li.dataset.id = t.id;
+        li.tabIndex = 0;
+        li.setAttribute("aria-label", t.label);
 
         const cb = document.createElement("input");
         cb.type = "checkbox";
@@ -377,6 +459,12 @@
         li.addEventListener("click", (e)=>{
           if(e.target === cb) return;
           selectItem(t.id);
+          if (window.matchMedia("(max-width:720px)").matches) document.getElementById("detalle").scrollIntoView({behavior:"smooth",block:"start"});
+        });
+        li.addEventListener("keydown", e=>{
+          if(e.target!==li || !["Enter"," "].includes(e.key)) return;
+          e.preventDefault();selectItem(t.id);
+          if(window.matchMedia("(max-width:720px)").matches) document.getElementById("detalle").scrollIntoView({behavior:"smooth",block:"start"});
         });
 
         li.appendChild(cb);
@@ -384,9 +472,22 @@
         elList.appendChild(li);
       });
 
-      selectItem(topics[0].id);
+      const requested = new URLSearchParams(location.search).get("tema");
+      selectItem(topics.some(t => t.id === requested) ? requested : topics[0].id);
     }
 
+    document.getElementById("securityQuiz").addEventListener("submit", e=>{
+      e.preventDefault();
+      const answers=new FormData(e.currentTarget), expected={q1:"direct",q2:"indirect",q3:"limit"};
+      const score=Object.keys(expected).filter(k=>answers.get(k)===expected[k]).length;
+      const feedback=document.getElementById("securityFeedback");
+      feedback.className="security-feedback "+(score===3?"ok":"retry");
+      const fixes=[];
+      if(answers.get("q1")!==expected.q1) fixes.push("1. La solicitud llega directamente del usuario: inyección directa.");
+      if(answers.get("q2")!==expected.q2) fixes.push("2. La instrucción llega desde el documento externo: inyección indirecta.");
+      if(answers.get("q3")!==expected.q3) fixes.push("3. Los datos externos no otorgan autorización. Limita permisos y verifica.");
+      feedback.textContent=score+" de 3 correctas. "+(score===3?"Reconoces la diferencia y una respuesta segura.":fixes.join(" "));
+    });
     render();
   </script>
 </body>
